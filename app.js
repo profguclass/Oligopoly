@@ -189,9 +189,14 @@ function selectModel(m) {
   });
   typeset($("theory"), $("controls"));
   const cut = fn => { const a = src.search(new RegExp(`^def ${fn}\\(`, "m")); const e = src.slice(a + 1).search(/^(def |# -{5,})/m); return src.slice(a, e < 0 ? undefined : a + 1 + e).trim(); };
-  $("code").textContent = cut(m.fn) + (m.extra ? "\n\n\n" + cut(m.extra) : "");
+  if (m.fn) $("code").textContent = cut(m.fn) + (m.extra ? "\n\n\n" + cut(m.extra) : "");
   shown = 0; renderSteps();
-  run();
+  $("derive").hidden = !(STEPS[m.id] || []).length;
+  $("codebox").hidden = !m.fn;
+  $("reset").hidden = !m.params.length;
+  document.querySelector(".result").hidden = !m.fn;
+  document.querySelector(".grid").classList.toggle("wide", !m.fn);
+  if (m.fn) run();
 }
 
 async function run() {
@@ -207,8 +212,11 @@ async function run() {
   document.body.classList.remove("busy");
 }
 
+Object.entries(NEW_STEPS).forEach(([k, v]) => STEPS[k] = v.map(([t, h]) => [t.replace(/^Step \d+\.\s*/, ""), h]));
+const ALL = ORDER.map(id => MODELS.find(m => m.id === id) || NEW_MODELS.find(m => m.id === id));
+ALL.forEach(m => { if (NOTES[m.id]) m.theory += NOTES[m.id]; });
 async function main() {
-  MODELS.forEach(m => {
+  ALL.forEach(m => {
     const b = document.createElement("button");
     b.textContent = m.name; b.dataset.id = m.id; b.setAttribute("role", "tab");
     b.onclick = () => py && selectModel(m);
@@ -219,7 +227,7 @@ async function main() {
   src = await (await fetch("py/models.py")).text();
   py.FS.writeFile("models.py", src);
   $("loading").hidden = true; $("panel").hidden = false;
-  selectModel(MODELS[0]);
+  selectModel(ALL[0]);
 }
 main().catch(e => { $("loading").textContent = "불러오지 못했어요. 새로고침해 주세요. (" + e.message + ")"; });
 $("reset").onclick = () => cur && selectModel(cur);
