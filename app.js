@@ -39,11 +39,13 @@ const MODELS = [
       $$M=\\Bigl(\\tfrac k4,\\tfrac k4\\Bigr),\\; C=\\Bigl(\\tfrac k3,\\tfrac k3\\Bigr),\\; S_1=\\Bigl(\\tfrac k2,\\tfrac k4\\Bigr),\\; S_2=\\Bigl(\\tfrac k4,\\tfrac k2\\Bigr),\\; W=\\Bigl(\\tfrac k2,\\tfrac k2\\Bigr)$$
       <p>$S_1$은 기업 1이 선도자 수량 $\\tfrac{a-c}{2b}$를 정하고 기업 2가 반응함수 위에서 추종하는 점, $S_2$는 그 반대다. 둘 다 선도자 수량을 고르면 $W$에서 $P=c$가 되어 이윤은 0이다.</p>`,
     params:[...COMMON,["c","한계비용 $c$",0,50,1,10]] },
-  { id:"timing", fn:"timing_game", name:"선도·추종 게임", title:"그림 6-2: 선도자와 추종자가 불명확한 스타켈베르크 복점모형",
-    theory:`<p>누가 선도자가 될지 정해져 있지 않을 때 각 기업이 \"선도\"와 \"추종\" 중 하나를 고른다. 보수(단위 $(a-c)^2/b$):</p>
-      $$\\begin{array}{c|cc} & \\text{2: 선도} & \\text{2: 추종}\\\\\\hline \\text{1: 선도} & 0,\\,0 & \\tfrac18,\\,\\tfrac1{16}\\\\ \\text{1: 추종} & \\tfrac1{16},\\,\\tfrac18 & \\tfrac19,\\,\\tfrac19\\end{array}$$
-      <p>순수전략 내시균형은 (선도, 추종)과 (추종, 선도) 두 개이고, 대칭 혼합전략 균형도 있다. 오른쪽 그림은 복제자 동학으로 시작점에 따라 어느 균형에 수렴하는지 시뮬레이션한 것이다.</p>`,
-    params:[...COMMON,["c","한계비용 $c$",0,50,1,10],["n_traj","시뮬레이션 횟수",1,40,1,16],["seed","난수 시드",1,50,1,3]] },
+  { id:"timing", name:"선도·추종 게임", title:"그림 6-2: 누가 선도자가 될까요?",
+    theory:`<table class="tx timing-table"><caption>보수행렬: (기업 1 이윤, 기업 2 이윤)</caption>
+      <thead><tr><th scope="col">기업 1의 선택</th><th scope="col">기업 2: 선도</th><th scope="col">기업 2: 추종</th></tr></thead>
+      <tbody><tr><th scope="row">선도</th><td>$(0,0)$</td><td class="equilibrium">$(\\tfrac18,\\tfrac1{16})$ <span class="equilibrium-label">균형</span></td></tr>
+      <tr><th scope="row">추종</th><td class="equilibrium">$(\\tfrac1{16},\\tfrac18)$ <span class="equilibrium-label">균형</span></td><td>$(\\tfrac19,\\tfrac19)$</td></tr></tbody></table>
+      <p>각 숫자에 $(a-c)^2/b$를 곱하면 실제 이윤이 돼요. 상대가 선도하면 추종하는 편이, 상대가 추종하면 선도하는 편이 유리해요. 그래서 한 기업이 선도하고 다른 기업이 추종하는 두 칸이 순수전략 내시균형이에요.</p>`,
+    params:[] },
   { id:"differentiated", fn:"differentiated", name:"제품 차별화", title:"제품 차별화: 가격 경쟁 vs 수량 경쟁",
     theory:`<p>한계효용 $\\partial U/\\partial q_i=\\alpha-\\beta q_i-\\gamma q_j$ ($\\beta>\\gamma\\ge 0$)에서 역수요와 수요가 나온다.</p>
       $$P_i=\\alpha-\\beta q_i-\\gamma q_j,\\qquad D_i=a-b\\,p_i+d\\,p_j$$
@@ -195,7 +197,8 @@ function renderGuide(m) {
     : `<section class="reading-path"><h3>처음이라면 이 순서로 공부해 보세요</h3><p>개념을 읽고 → 변화 방향을 예측하고 → 슬라이더를 바꿔 표와 그래프를 확인해요. 마지막으로 수식의 각 단계가 왜 성립하는지 설명해 보세요.</p><ol>${STUDY_PATH.map(([title, text, ids]) => `<li><h4>${title}</h4><p>${text}</p><div class="path-links">${ids.map(id => lessonLink(id)).join("")}</div></li>`).join("")}</ol></section>`;
   $("guide").querySelectorAll(".study-jumps a").forEach(a => a.addEventListener("click", event => {
     event.preventDefault();
-    const target = $(a.hash.slice(1));
+    const jumpToControls = a.hash === "#lab" && m.id !== "exercises" && matchMedia("(max-width: 520px)").matches;
+    const target = $(jumpToControls ? "lab-content" : a.hash.slice(1));
     target.focus({preventScroll:true});
     target.scrollIntoView();
   }));
@@ -245,6 +248,8 @@ function selectModel(m) {
   $("codebox").hidden = true;
   $("codebox").open = false;
   $("lab").hidden = !m.fn;
+  $("figure-choice").hidden = !m.extra;
+  showFigure(false);
   $("lab-output").hidden = true;
   $("lab-output").querySelectorAll(".figure-scroll").forEach(figure => { figure.scrollLeft = 0; });
   $("loading").hidden = true;
@@ -255,6 +260,13 @@ function selectModel(m) {
   const i = ALL.indexOf(m);
   $("lesson-links").innerHTML = [ALL[i - 1], ALL[i + 1]].map((lesson, j) => lesson ? lessonLink(lesson.id, j ? "다음: " : "이전: ") : "<span></span>").join("");
   if (m.fn && m.id !== "exercises") run();
+}
+
+function showFigure(extra) {
+  $("main-figure").setAttribute("aria-pressed", String(!extra));
+  $("extra-figure").setAttribute("aria-pressed", String(extra));
+  $("plotwrap").hidden = extra;
+  $("plot2wrap").hidden = !extra;
 }
 
 async function run() {
@@ -278,7 +290,7 @@ async function run() {
     $("plot").alt = `${m.name} 시뮬레이션 그래프. 변수별 결과는 아래 표에서 확인할 수 있어요.`;
     $("plot").src = "data:image/png;base64," + out.img;
     $("note").textContent = out.note;
-    $("plot2wrap").hidden = !out.img2; if (out.img2) $("plot2").src = "data:image/png;base64," + out.img2;
+    if (out.img2) $("plot2").src = "data:image/png;base64," + out.img2;
     $("rows").innerHTML = out.rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("");
     typeset($("note"), $("rows"));
     $("lab-output").hidden = false;
@@ -315,6 +327,8 @@ $("panel").hidden = false;
 readLesson();
 window.addEventListener("hashchange", () => readLesson(true));
 $("retry-lab").onclick = run;
+$("main-figure").onclick = () => showFigure(false);
+$("extra-figure").onclick = () => showFigure(true);
 $("show-lab").onclick = () => {
   $("lab-content").hidden = false;
   $("show-lab").hidden = true;

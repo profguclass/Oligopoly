@@ -31,15 +31,19 @@
         <h2 id="lab-title">그래프로 확인하기</h2>
         <div id="prediction"></div>
         <button class="action" id="show-lab" type="button" aria-controls="lab-content" hidden>계산 결과와 그래프 보기</button>
-        <div id="lab-content">
+        <div id="lab-content" tabindex="-1">
+          <div id="figure-choice" role="group" aria-label="실습 그래프 선택" hidden>
+            <button type="button" id="main-figure" aria-pressed="true" aria-controls="plotwrap">주 그래프</button>
+            <button type="button" id="extra-figure" aria-pressed="false" aria-controls="plot2wrap">등이윤곡선</button>
+          </div>
           <div class="controls-head"><h3>실습 값</h3><button id="reset" type="button">기본값으로</button></div>
           <div id="controls"></div>
           <p id="loading" role="status" hidden></p>
           <button class="action" id="retry-lab" type="button" hidden>그래프 다시 불러오기</button>
           <div id="lab-output" hidden>
+            <div id="plotwrap" class="figure-scroll" tabindex="0" role="region" aria-label="주 그래프"><img id="plot" alt="모형 시뮬레이션 그래프. 변수별 결과는 아래 표에서 확인할 수 있어요." width="1210" height="484"></div>
+            <div id="plot2wrap" class="figure-scroll" tabindex="0" role="region" aria-label="등이윤곡선 그래프" hidden><img id="plot2" alt="생산량 조합에 따른 등이윤곡선" width="1210" height="484"></div>
             <p class="pan-hint">작은 화면에서는 그래프를 좌우로 밀어 보세요.</p>
-            <div class="figure-scroll" tabindex="0" role="region" aria-label="시뮬레이션 그래프"><img id="plot" alt="모형 시뮬레이션 그래프. 변수별 결과는 아래 표에서 확인할 수 있어요." width="1210" height="484"></div>
-            <div id="plot2wrap" hidden><h3>등이윤곡선 그래프</h3><div class="figure-scroll" tabindex="0" role="region" aria-label="등이윤곡선 그래프"><img id="plot2" alt="생산량 조합에 따른 등이윤곡선" width="1210" height="484" loading="lazy"></div></div>
             <p id="note"></p>
             <table><caption>시뮬레이션 결과</caption><tbody id="rows"></tbody></table>
           </div>
