@@ -3,52 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>과점시장 모형 시뮬레이터</title>
-<meta name="description" content="쿠르노·베르트랑·스타켈베르크·제품 차별화·진입 모형을 슬라이더로 조절하며 파이썬 코드로 시각화하고 시뮬레이션하는 산업조직론 학습 도구">
-<meta property="og:title" content="과점시장 모형 시뮬레이터">
-<meta property="og:description" content="산업조직론 1장 과점시장 모형을 파이썬으로 직접 돌려 보며 공부하세요.">
+<title>과점시장과 기업행동 — 제1장 자율학습</title>
+<meta name="description" content="과점시장 모형의 결과를 예측하고 그래프로 확인한 뒤, 힌트와 단계별 풀이로 스스로 점검해요.">
+<meta property="og:title" content="과점시장과 기업행동 — 제1장 자율학습">
+<meta property="og:description" content="과점시장 모형의 결과를 예측하고 그래프로 확인한 뒤, 힌트와 단계별 풀이로 스스로 점검해요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#title">본문으로 건너뛰기</a>
 <header>
-  <h1>과점시장 모형 시뮬레이터</h1>
-  <p>산업조직론 1장 · 슬라이더를 움직이면 브라우저 안의 파이썬이 균형을 다시 계산해 그래프를 그립니다.</p>
+  <h1>과점시장과 기업행동</h1>
+  <p>산업조직론 제1장 · 개념을 읽고, 결과를 예측하고, 그래프로 확인해요.</p>
 </header>
-<nav id="tabs" aria-label="모형 선택"></nav>
+<nav id="tabs" aria-label="학습 주제"></nav>
 <main>
-  <section id="loading" role="status">파이썬 환경을 불러오는 중이에요… (처음 한 번, 약 10–20초)</section>
+  <noscript>학습 화면을 열려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   <section id="panel" hidden>
     <div class="grid">
-      <aside>
-        <h2 id="title"></h2>
+      <section class="reading" aria-labelledby="title">
+        <h2 id="title" tabindex="-1"></h2>
+        <div id="guide"></div>
         <div id="theory"></div>
-        <form id="controls"></form>
-        <button id="reset" type="button">기본값으로</button>
-      </aside>
-      <div class="result">
-        <img id="plot" alt="모형 시뮬레이션 그래프">
-        <div id="plot2wrap" hidden><h3>등이윤곡선 그래프</h3><img id="plot2" alt="기업 1의 등이윤곡선과 선도자의 최적화 그래프"></div>
-        <p id="note"></p>
-        <table id="rows"></table>
-      </div>
+      </section>
+      <section class="result" id="lab" aria-labelledby="lab-title" tabindex="-1" hidden>
+        <h2 id="lab-title">그래프로 확인하기</h2>
+        <div id="prediction"></div>
+        <button class="action" id="show-lab" type="button" aria-controls="lab-content" hidden>계산 결과와 그래프 보기</button>
+        <div id="lab-content">
+          <div class="controls-head"><h3>실습 값</h3><button id="reset" type="button">기본값으로</button></div>
+          <div id="controls"></div>
+          <p id="loading" role="status" hidden></p>
+          <button class="action" id="retry-lab" type="button" hidden>그래프 다시 불러오기</button>
+          <div id="lab-output" hidden>
+            <p class="pan-hint">작은 화면에서는 그래프를 좌우로 밀어 보세요.</p>
+            <div class="figure-scroll" tabindex="0" role="region" aria-label="시뮬레이션 그래프"><img id="plot" alt="모형 시뮬레이션 그래프. 변수별 결과는 아래 표에서 확인할 수 있어요." width="1210" height="484"></div>
+            <div id="plot2wrap" hidden><h3>등이윤곡선 그래프</h3><div class="figure-scroll" tabindex="0" role="region" aria-label="등이윤곡선 그래프"><img id="plot2" alt="생산량 조합에 따른 등이윤곡선" width="1210" height="484" loading="lazy"></div></div>
+            <p id="note"></p>
+            <table><caption>시뮬레이션 결과</caption><tbody id="rows"></tbody></table>
+          </div>
+        </div>
+      </section>
     </div>
-    <section id="derive">
+    <section id="derive" tabindex="-1">
       <h2>풀이 단계별로 보기</h2>
-      <div class="bar"><button id="next" type="button"></button><button id="all" type="button">모두 펼치기</button><button id="fold" type="button">접기</button><span id="stepcount"></span></div>
+      <div class="bar"><button id="next" type="button"></button><button id="all" type="button">모두 펼치기</button><button id="fold" type="button">접기</button><span id="stepcount" role="status"></span></div>
       <ol id="steps"></ol>
     </section>
     <details id="codebox">
       <summary>이 모형의 파이썬 코드 보기</summary>
       <pre><code id="code"></code></pre>
     </details>
+    <nav id="lesson-links" aria-label="이전·다음 학습 주제"></nav>
   </section>
 </main>
-<footer>수업 자료(IO Ch.01)의 식을 그대로 코드로 옮겼어요. 그래프의 영문 표기는 브라우저 파이썬에 한글 글꼴이 없어서예요.</footer>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<footer>학습 자료: 산업조직론 제1장 강의 슬라이드. 예측 실습과 일부 수치는 학습용으로 덧붙였어요.</footer>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script src="content.js"></script>
-<script src="app.js"></script>
+<script defer src="content.js"></script>
+<script defer src="study.js"></script>
+<script defer src="app.js"></script>
 </body>
 </html>
