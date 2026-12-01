@@ -533,3 +533,168 @@ def isoprofit_cournot(a=100, b=1, c1=10, c2=10, **_):
             ("담합점 $M$ 이윤", f"{_f(k1m)}, {_f(k2m)}"),
             ("$M$이 렌즈 안에 있는가", "예" if in_lens else "아니오")]
     return _out(fig, rows, "기업 1(진한 초록)의 등이윤곡선은 q2가 작을수록(아래쪽일수록) 이윤이 크고, 기업 2(연두)의 것은 q1이 작을수록(왼쪽일수록) 이윤이 큽니다. 쿠르노 점 C에서 두 굵은 곡선이 직각으로 만나 주황빛 렌즈 영역을 만들고, 이 안의 점(담합점 M 포함)에서는 두 기업 모두 C보다 이윤이 높습니다.")
+
+
+# ------------------------------------------ 품질이 내생화된 쿠르노 (Sutton)
+def sutton(beta=5, e=5, **_):
+    g = lambda n: n - 2 / beta * (n - 1) ** 2
+    nbar = 1 + (beta + np.sqrt(beta * (beta + 8))) / 4
+    n = np.linspace(1, 14, 400)
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.6))
+    A = ax[0]
+    A.plot(n, g(n), color=C1, lw=2.5, label=r"$g(n)=n-\frac{2}{\beta}(n-1)^2$")
+    A.axhline(0, color="k", lw=.8)
+    A.fill_between(n, 0, g(n), where=(g(n) > 0), color=AM, alpha=.25)
+    A.plot(nbar, 0, "o", color=C2, ms=9)
+    A.annotate(f"n̄ = {nbar:.2f}", (nbar, 0), xytext=(8, 10), textcoords="offset points", color=C2, weight="bold")
+    A.set_xlim(1, 14); A.set_ylim(-4, 4)
+    A.set_xlabel("n (number of firms)"); A.set_ylabel("g(n)")
+    A.set_title("Sign of g(n) decides survival as the market grows", fontsize=10); A.legend(fontsize=8, loc="lower left")
+    B = ax[1]
+    R = np.logspace(1, 5, 200)
+    nn = np.linspace(1, nbar, 1500)
+    pr = g(nn) / nn ** 3
+    n_end = np.array([nn[R_ * pr >= e].max() if (R_ * pr >= e).any() else np.nan for R_ in R])
+    B.plot(R, np.sqrt(R / e), color=C2, lw=2.5, label="exogenous quality: n = sqrt(R/e)")
+    B.plot(R, n_end, color=C1, lw=2.5, label="endogenous quality")
+    B.axhline(nbar, color=C1, ls=":", lw=1)
+    B.text(12, nbar + .6, f"upper bound n̄ = {nbar:.2f}", color=C1, fontsize=8)
+    B.set_xscale("log"); B.set_xlim(10, 1e5); B.set_ylim(0, 30)
+    B.set_xlabel("market size R = Mσy (log scale)"); B.set_ylabel("equilibrium number of firms")
+    B.set_title("Free entry: no bound vs. natural oligopoly", fontsize=10); B.legend(fontsize=8, loc="upper left")
+    nf = int(np.floor(nbar))
+    share = 2 / beta * (nf - 1) ** 2 / nf ** 3
+    tab = " / ".join(f"β={b_}: {1 + (b_ + np.sqrt(b_ * (b_ + 8))) / 4:.2f}" for b_ in (2, 5, 10, 20))
+    rows = [("상한 $\\bar n=1+\\tfrac14\\bigl(\\beta+\\sqrt{\\beta(\\beta+8)}\\bigr)$", _f(nbar)),
+            (f"$g({nf})$, $g({nf + 1})$", f"{_f(g(nf))}, {_f(g(nf + 1))}"),
+            ("시장이 아무리 커져도 살아남는 기업 수 (최대)", f"{nf}개"),
+            (f"$n={nf}$에서 품질지출 / 시장규모 $C(s^*)/R$", f"{share:.1%}"),
+            ("β별 상한 $\\bar n$", tab)]
+    return _out(fig, rows, "왼쪽: g(n)이 0보다 큰 구간(주황)에서만 시장이 아무리 커져도 순이윤이 양(+)입니다. 오른쪽: 품질이 외생적이면 시장이 커질수록 기업 수가 √R에 비례해 한없이 늘지만, 내생적이면 n̄ 아래에서 멈춥니다(자연과점).")
+
+
+# ------------------------------------- 크렙스-쉐인크만: 용량 → 가격경쟁
+def kreps(a=12, b=1, c=3, **_):
+    r = lambda k: np.where(k <= a / b, (a - b * k) / (2 * b), np.nan)
+    ks = (a - c) / (3 * b)
+    p = a - 2 * b * ks
+    K = 20
+    g = np.linspace(0, K, 300)
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.6))
+    A = ax[0]
+    kc = np.linspace(0, K, 300)
+    A.fill([0, a / (2 * b), (a / (3 * b)), 0], [0, 0, a / (3 * b), a / (2 * b)], color=C3, alpha=.12)
+    A.plot(r(kc), kc, "--", color="k", lw=1.2, label="k1 = r(k2)  (zero-cost best response)")
+    A.plot(kc, r(kc), "--", color="gray", lw=1.2, label="k2 = r(k1)")
+    kk = np.where(kc <= (a - c) / b, (a - c) / (2 * b) - kc / 2, np.nan)
+    A.plot(kk, kc, color=C1, lw=3.5, label="capacity best response k1*(k2)")
+    A.plot(kc, kk, color=C2, lw=3.5, label="k2*(k1)")
+    A.plot(ks, ks, "o", color="k", ms=9)
+    A.annotate(f"(k*, k*) = ({ks:.2f}, {ks:.2f})", (ks, ks), xytext=(10, 10), textcoords="offset points", weight="bold")
+    A.text(.4, .4, "Region I", color=C3, fontsize=9)
+    A.set_xlim(0, K); A.set_ylim(0, K); A.set_xlabel("k1"); A.set_ylabel("k2")
+    A.set_title("Capacity choice = Cournot reaction functions", fontsize=10); A.legend(fontsize=7, loc="upper right")
+    B = ax[1]
+    pg = np.linspace(0, a, 200)
+    D = lambda x: np.maximum((a - x) / b, 0)
+    B.plot(D(pg), pg, color="k", lw=2.2, label="market demand D(p)")
+    B.plot(np.maximum(D(pg) - ks, 0), pg, "--", color=GR, lw=2, label="residual demand of firm 2 (shifted by k1)")
+    B.axhline(p, color=AM, lw=1.5)
+    B.plot(2 * ks, p, "o", color=AM, ms=9)
+    B.annotate(f"p** = {p:.2f}", (2 * ks, p), xytext=(10, 6), textcoords="offset points", color=AM, weight="bold")
+    B.axhline(c, color=C2, ls=":", lw=1.2)
+    B.text(.3, c + .3, f"Bertrand price = c = {c:g}", color=C2, fontsize=8)
+    B.axvline(ks, color=GR, ls=":", lw=1); B.text(ks + .1, .3, "k1", color=GR)
+    B.set_xlim(0, K); B.set_ylim(0, 22); B.set_xlabel("q"); B.set_ylabel("p")
+    B.set_title("Stage 2: price that clears the capacities", fontsize=10); B.legend(fontsize=7, loc="upper right")
+    pi = (p - c) * ks
+    ok = r(ks) >= ks
+    rows = [("1단계 균형 용량 $k_1^*=k_2^*=\\dfrac{a-c}{3b}$", _f(ks)),
+            ("2단계 균형 가격 $p^*=\\dfrac{a+2c}{3}$", _f(p)),
+            ("각사 이윤 $\\dfrac{(a-c)^2}{9b}$", _f(pi)),
+            ("비용 0 반응함수 $r(k^*)$", _f(float(r(ks)))),
+            ("경우 I 조건 $r(k^*)\\ge k^*$", "성립" if ok else "불성립"),
+            ("비교: 사전 용량 없는 베르트랑", f"$p^*=c={c:g}$, 이윤 0")]
+    return _out(fig, rows, "사전에 용량을 정하면 가격으로 경쟁해도 쿠르노 결과가 나옵니다. 왼쪽의 파랑·빨강 곡선이 쿠르노 반응함수와 같고, 교점이 균형 용량입니다. 오른쪽에서 용량이 시장수요를 정확히 채우는 가격 p**가 2단계 균형입니다.")
+
+
+# ------------------------------------ 포스트케인지언: 원가계산과 마크업
+def pk(setup_a=10, setup_b=40, dc=50, r=20, trr=10, vca=1.0, **_):
+    UA, UB, S = 9000, 1000, 100000
+    trad = S / (UA + UB)
+    abc_a = S * setup_a / (setup_a + setup_b) / UA
+    abc_b = S * setup_b / (setup_a + setup_b) / UB
+    mk = 1 + r / 100
+    labels = ["Product A\n(9,000 units)", "Product B\n(1,000 units)"]
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.6))
+    x = np.arange(2); w = .38
+    A = ax[0]
+    A.bar(x - w / 2, [trad, trad], w, color=GR, label="traditional (by volume)")
+    A.bar(x + w / 2, [abc_a, abc_b], w, color=AM, label="ABC (by setups)")
+    for i, v in enumerate([trad, trad]): A.text(i - w / 2, v + 1.5, f"{v:.1f}", ha="center", fontsize=8)
+    for i, v in enumerate([abc_a, abc_b]): A.text(i + w / 2, v + 1.5, f"{v:.1f}", ha="center", fontsize=8)
+    A.set_xticks(x, labels); A.set_ylim(0, 110); A.set_ylabel("overhead per unit (KRW)")
+    A.set_title("Overhead allocated per unit", fontsize=10); A.legend(fontsize=8)
+    B = ax[1]
+    pt = (dc + trad) * mk
+    pa, pb = (dc + abc_a) * mk, (dc + abc_b) * mk
+    B.bar(x - w / 2, [pt, pt], w, color=GR, label="price with traditional cost")
+    B.bar(x + w / 2, [pa, pb], w, color=AM, label="price with ABC cost")
+    for i, v in enumerate([pt, pt]): B.text(i - w / 2, v + 4, f"{v:.0f}", ha="center", fontsize=8)
+    for i, v in enumerate([pa, pb]): B.text(i + w / 2, v + 4, f"{v:.0f}", ha="center", fontsize=8)
+    B.set_xticks(x, labels); B.set_ylim(0, 330); B.set_ylabel("price per unit (KRW)")
+    B.set_title(r"$P=[ADC_b+overhead]\,(1+r)$", fontsize=10); B.legend(fontsize=8, loc="upper left")
+    B_tot = UA + UB
+    atc = dc + S / B_tot
+    ptr = atc + (trr / 100) * vca * 1e6 / B_tot
+    rows = [("전통적 배부 (A / B 총액)", f"{_f(trad * UA, 0)}원 / {_f(trad * UB, 0)}원"),
+            ("ABC 배부 (A / B 총액)", f"{_f(abc_a * UA, 0)}원 / {_f(abc_b * UB, 0)}원"),
+            ("단위당 간접비: 전통 → ABC", f"A {_f(trad)} → {_f(abc_a)}원, B {_f(trad)} → {_f(abc_b)}원"),
+            ("교차보조: 전통 방식에서 B 가격이 ABC 대비", f"{_f(abs(pt - pb), 0)}원 {'낮음 (B가 보조받음)' if pt < pb else '높음'}"),
+            ("목표수익률 가격 $P=ATC_b+\\dfrac{TRR\\times VCA}{B}$", f"{_f(ptr)}원 (ATC_b = {_f(atc)}원)")]
+    return _out(fig, rows, "간접비 10만 원을 생산량으로 나누면 소량 주문 제품 B의 원가가 낮게 잡히고, 생산준비를 많이 소비한 B를 대량 제품 A가 보조합니다(교차보조). ABC로 배부하면 B의 원가와 가격이 올라갑니다. 직접원가와 횟수는 예시 값입니다.")
+
+
+# ------------------------------------------------------------- 연습문제
+def exercises(e=100, **_):
+    a, b, c1, c2 = 100, 2, 10, 20
+    q1c, q2c = (a - 2 * c1 + c2) / (3 * b), (a - 2 * c2 + c1) / (3 * b)
+    q1s = (a - 2 * c1 + c2) / (2 * b); q2s = (a - c2) / (2 * b) - q1s / 2
+    q2t = (a - 2 * c2 + c1) / (2 * b); q1t = (a - c1) / (2 * b) - q2t / 2
+    P = lambda q1, q2: a - b * (q1 + q2)
+    sc = {"Cournot": (q1c, q2c), "Firm 1 leads": (q1s, q2s), "Firm 2 leads": (q1t, q2t)}
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.6))
+    A = ax[0]
+    xs = np.arange(3); w = .27
+    A.bar(xs - w, [v[0] for v in sc.values()], w, color=C1, label="q1")
+    A.bar(xs, [v[1] for v in sc.values()], w, color=C2, label="q2")
+    A.bar(xs + w, [P(*v) for v in sc.values()], w, color=GR, label="price P")
+    for i, v in enumerate(sc.values()):
+        for dx, val in ((-w, v[0]), (0, v[1]), (w, P(*v))):
+            A.text(i + dx, val + .6, f"{val:.1f}", ha="center", fontsize=7)
+    A.set_xticks(xs, list(sc)); A.set_ylim(0, 55); A.legend(fontsize=8)
+    A.set_title("Problem 1: P=100-2Q, c1=10, c2=20", fontsize=10)
+    B = ax[1]
+    a7, b7, c7 = 100, 1, 10
+    n = np.arange(1, 13)
+    q = (a7 - c7) / (b7 * (n + 1)); Q = n * q
+    pi = (a7 - c7) ** 2 / (b7 * (n + 1) ** 2)
+    W = b7 * Q ** 2 / 2 + n * (pi - e)
+    B.plot(n, W, "-o", color=C1, lw=2.5, label="social welfare W(n)")
+    ne = (a7 - c7) / np.sqrt(b7 * e) - 1
+    nstar = ((a7 - c7) ** 2 / (b7 * e)) ** (1 / 3) - 1
+    nint = int(n[np.argmax(W)])
+    B.axvline(ne, color=C2, ls="--", label=f"free entry n^e = {ne:.2f}")
+    B.axvline(nstar, color=AM, ls="--", label=f"social n* = {nstar:.2f}")
+    B.plot(nint, W[nint - 1], "*", color=AM, ms=15)
+    B.set_xlim(1, 12); B.set_ylim(0, 5000); B.set_xlabel("n"); B.set_ylabel("W")
+    B.set_title("Problem 7: P=100-Q, c=10, free entry vs. social optimum", fontsize=10); B.legend(fontsize=8)
+    p2 = (50 + 5 * 2) / (2 * 2 - 1); q2 = 50 - 2 * p2 + p2
+    rows = [("1(a) 쿠르노: $q_1,q_2,P$", f"{_f(q1c)}, {_f(q2c)}, {_f(P(q1c, q2c))}"),
+            ("1(b) 기업 1 선도: $q_1,q_2,P$", f"{_f(q1s)}, {_f(q2s)}, {_f(P(q1s, q2s))}"),
+            ("1(c) 기업 2 선도: $q_1,q_2,P$", f"{_f(q1t)}, {_f(q2t)}, {_f(P(q1t, q2t))}"),
+            ("2 베르트랑 차별화: $p^*$, 이윤", f"{_f(p2)}, {_f((p2 - 5) * q2)}"),
+            ("3 러너지수", "$L=\\dfrac{1}{n\\eta}=\\dfrac{HHI}{\\eta}$"),
+            ("7 자유진입 기업 수 $n^e$", _f(ne)),
+            ("7 사회적 최적 $n^*$ (연속) / 정수", f"{_f(nstar)} / {nint}")]
+    return _out(fig, rows, "연습문제 1과 7의 숫자 답입니다. 7번은 진입비용 e 슬라이더를 움직이면 자유진입 기업 수와 사회적 최적 기업 수가 어떻게 달라지는지 볼 수 있습니다. 항상 자유진입이 더 많습니다(과잉 진입).")
