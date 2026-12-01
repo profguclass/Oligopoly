@@ -171,20 +171,47 @@ function typeset(...els) {
 }
 let cur, vals = {}, timer, src = "", runtime, revision = 0;
 
+async function startGraphRuntime(base, signal) {
+  if (!window.loadPyodide) await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = base + "pyodide.js";
+    const abort = () => { script.remove(); reject(signal.reason); };
+    script.onload = () => { signal.removeEventListener("abort", abort); resolve(); };
+    script.onerror = () => {
+      signal.removeEventListener("abort", abort);
+      script.remove();
+      reject(new Error(`Pyodide unavailable: ${base}`));
+    };
+    signal.addEventListener("abort", abort, {once:true});
+    document.head.appendChild(script);
+  });
+  signal.throwIfAborted();
+  const py = await window.loadPyodide({indexURL:base});
+  signal.throwIfAborted();
+  await py.loadPackage(["numpy", "matplotlib"]);
+  signal.throwIfAborted();
+  // A package download can fail without rejecting loadPackage().
+  py.runPython("import numpy, matplotlib");
+  return py;
+}
+
+function tryGraphRuntime(base) {
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(new Error(`Pyodide timed out: ${base}`)), 25000);
+  const timeout = new Promise((_, reject) => {
+    controller.signal.addEventListener("abort", () => reject(controller.signal.reason), {once:true});
+  });
+  return Promise.race([startGraphRuntime(base, controller.signal), timeout]).finally(() => clearTimeout(deadline));
+}
+
 function loadRuntime() {
   return runtime ??= (async () => {
-    const base = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
-    if (!window.loadPyodide) await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = base + "pyodide.js";
-      script.onload = resolve;
-      script.onerror = () => { script.remove(); reject(new Error("Pyodide unavailable")); };
-      document.head.appendChild(script);
-    });
-    const [py, response] = await Promise.all([loadPyodide({indexURL:base}), fetch("py/models.py")]);
-    if (!response.ok) throw new Error("Model file unavailable");
+    const response = await fetch("py/models.py", {cache:"no-cache", signal:AbortSignal.timeout(25000)});
+    if (!response.ok) throw new Error(`Model file unavailable (${response.status})`);
     src = await response.text();
-    await py.loadPackage(["numpy", "matplotlib"]);
+    const path = "/pyodide/v0.26.4/full/";
+    const py = await tryGraphRuntime("https://cdn.jsdelivr.net" + path)
+      .catch(() => tryGraphRuntime("https://fastly.jsdelivr.net" + path));
     py.FS.writeFile("models.py", src);
     return py;
   })().catch(error => { runtime = undefined; throw error; });
@@ -271,6 +298,7 @@ function showFigure(extra) {
 
 async function run() {
   const rev = ++revision, m = cur, args = {...vals};
+  let runtimeReady = false;
   document.body.classList.add("busy");
   $("retry-lab").hidden = true;
   if ($("lab-output").hidden) {
@@ -280,6 +308,7 @@ async function run() {
   try {
     const py = await loadRuntime();
     if (rev !== revision) return;
+    runtimeReady = true;
     const pyArgs = py.toPy(args);
     let out;
     try {
@@ -301,7 +330,9 @@ async function run() {
   } catch (error) {
     if (rev !== revision) return;
     $("lab-output").hidden = true;
-    $("loading").textContent = "그래프를 불러오지 못했어요. 연결을 확인한 뒤 다시 불러와 주세요.";
+    $("loading").textContent = runtimeReady
+      ? "이 실습의 그래프를 그리지 못했어요. 기본값으로 되돌리거나 다시 불러와 보세요."
+      : "그래프 도구를 불러오지 못했어요. 연결을 확인한 뒤 다시 불러와 주세요.";
     $("loading").hidden = false;
     $("retry-lab").hidden = false;
     console.error(error);
