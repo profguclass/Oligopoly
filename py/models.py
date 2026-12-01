@@ -341,6 +341,43 @@ def entry(a=100, b=1, c=10, e=40):
     return _out(fig, rows, note)
 
 
+# ------------------------------------------ 한 기업 진입의 후생 효과
+def entry_margin(n=2, e=350):
+    n = int(n)
+    surplus = lambda k: .5 * (90 * k / (k + 1)) ** 2
+    profit = lambda k: 8100 / (k + 1) ** 2
+    cs = surplus(n + 1) - surplus(n)
+    incumbents = n * (profit(n + 1) - profit(n))
+    gross = profit(n + 1)
+    social_limit = cs + incumbents + gross
+    entrant = gross - e
+    welfare = social_limit - e
+
+    fig, (A, B) = plt.subplots(1, 2, figsize=(10.5, 4.2))
+    labels = ["Consumers", "Incumbents", "Entrant", "Total"]
+    effects = [cs, incumbents, entrant, welfare]
+    A.bar(labels, effects, color=[C3, C2, C1, GR])
+    A.axhline(0, color="black", lw=.8)
+    A.set(ylim=(-1300, 1100), ylabel="Change in surplus or profit", title="Who gains from one more firm?")
+    for i, value in enumerate(effects):
+        A.annotate(f"{value:+.1f}", (i, value), xytext=(0, 5 if value >= 0 else -5),
+                   textcoords="offset points", ha="center", va="bottom" if value >= 0 else "top", fontsize=8)
+
+    costs = np.linspace(0, 1000, 100)
+    B.plot(costs, gross - costs, color=C1, lw=2, label="Entrant net profit")
+    B.plot(costs, social_limit - costs, "--", color=C3, lw=2, label="Welfare change")
+    B.axhline(0, color="black", lw=.8)
+    B.axvline(e, color=GR, ls=":")
+    B.scatter([e, e], [entrant, welfare], c=[C1, C3], zorder=3)
+    B.set(xlim=(0, 1000), ylim=(-1100, 1050), xlabel="Entry cost e", ylabel="Net gain", title="Private vs. social incentive")
+    B.legend(fontsize=8)
+    rows = [("소비자잉여 증가", _f(cs)), ("기존 기업 전체의 이윤 변화", _f(incumbents)),
+            ("새 기업의 순이윤", _f(entrant)), ("사회후생 변화", _f(welfare)),
+            ("새 기업이 비용을 회수하는 최대 진입비용", _f(gross)),
+            ("사회후생이 줄지 않는 최대 진입비용", _f(social_limit))]
+    return _out(fig, rows, "새 기업은 파란 선, 사회 전체는 녹색 점선을 기준으로 진입의 득실을 판단해요. 파란 점은 0 위, 녹색 점은 0 아래라면 새 기업에게는 이익이지만 사회후생은 줄어요.")
+
+
 # ------------------------------------------------------------ 행태 모수
 def conduct(a=100, b=1, c=20, lam=0.5):
     Q = lambda l: (a - c) / (b * (1 + l))

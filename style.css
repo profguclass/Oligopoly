@@ -95,3 +95,14 @@ caption{text-align:left;font-weight:700;padding:6px 8px}
 .source-note{color:#4b5563;border-top:1px solid var(--line);padding-top:10px}
 @media(max-width:560px){.figure-scroll img{min-width:500px}.pan-hint{display:block}}
 @media(max-width:520px){#tabs{gap:4px;padding-inline:12px}#tabs a{padding:6px 10px;font-size:.85rem}main{padding-inline:12px}.reading,.result{padding:14px}#controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1180px){
+  .grid:not(.wide){grid-template-columns:minmax(0,3fr) minmax(0,9fr)}
+  #lab-content{display:grid;grid-template-columns:175px minmax(0,1fr);gap:10px 16px;align-items:start}
+  #figure-choice{grid-column:1/-1}
+  #lab-content :is(#loading,#retry-lab,#lab-output){grid-column:2;min-width:0}
+  #retry-lab{justify-self:start}
+  .lab-inputs{grid-column:1;grid-row:2/span 2;border-right:1px solid var(--line);padding-right:12px}
+  #figure-choice[hidden]+.lab-inputs{grid-row:1/span 2}
+  .controls-head{margin-top:0}
+  #controls{grid-template-columns:1fr}
+}
