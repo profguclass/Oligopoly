@@ -19,13 +19,13 @@ const MODELS = [
       $$D_1(p_1,p_2)=\\begin{cases}\\dfrac{a-p_1}{b}, & p_1<p_2\\\\[4pt] \\tfrac12\\,\\dfrac{a-p_1}{b}, & p_1=p_2\\\\[4pt] 0, & p_1>p_2\\end{cases}$$
       <p>$p_1>p_2>c$이면 $p_1=p_2-\\varepsilon$으로 낮출 유인이 있으므로 유일한 균형은</p>
       $$p_1^*=p_2^*=c,\\qquad \\pi_1^*=\\pi_2^*=0$$
-      <p>(베르트랑 역설). 비용이 다르면($c_1<c_2$) 기업 1이 상대 비용 바로 아래의 가격으로 시장 전체를 공급한다.</p>`,
+      <p>(베르트랑 역설). 비용이 다르면 저비용 기업의 독점가격과 상대 비용을 비교해요. 상대 비용이 더 낮으면 그 바로 아래에서 접근하는 가격을 기준으로 삼아요.</p>`,
     params:[...COMMON,["c1","기업 1 한계비용 $c_1$",0,50,1,10],["c2","기업 2 한계비용 $c_2$",0,50,1,10],["p1_0","시작 가격 $p_1$",0,150,1,80],["p2_0","시작 가격 $p_2$",0,150,1,75],["eps","인하 폭 $\\varepsilon$",.5,10,.5,2],["rounds","라운드 수",2,150,2,80]] },
   { id:"stackelberg", fn:"stackelberg", extra:"isoprofit", name:"스타켈베르크", title:"스타켈베르크 모형: 선도자 이점",
     theory:`<p>기업 1(선도자)이 먼저 $q_1$을 정하고 기업 2(추종자)가 관찰 후 선택한다. 역진귀납법:</p>
       <p><b>2단계</b> 추종자의 최적화</p>
       $$\\max_{q_2}\\,[a-b(q_1+q_2)-c_2]\\,q_2\\;\\Rightarrow\\; q_2^*(q_1)=\\frac{a-c_2}{2b}-\\frac{q_1}{2}$$
-      <p><b>1단계</b> 선도자는 $q_2^*(q_1)$을 이윤에 대입해 극대화한다.</p>
+      <p><b>1단계</b> 선도자는 $q_2^*(q_1)$을 이윤에 대입해 극대화한다. 다음 식은 두 기업이 모두 생산하는 경우예요. 추종자의 최적 수량이 0이면 그래프에서는 경계도 비교해요.</p>
       $$q_1^S=\\frac{a-2c_1+c_2}{2b}$$
       <p>대칭 비용일 때:</p>
       $$q_1^S=\\frac{a-c}{2b},\\; q_2^S=\\frac{a-c}{4b},\\; P^S=\\frac{a+3c}{4}$$
@@ -39,13 +39,15 @@ const MODELS = [
       $$M=\\Bigl(\\tfrac k4,\\tfrac k4\\Bigr),\\; C=\\Bigl(\\tfrac k3,\\tfrac k3\\Bigr),\\; S_1=\\Bigl(\\tfrac k2,\\tfrac k4\\Bigr),\\; S_2=\\Bigl(\\tfrac k4,\\tfrac k2\\Bigr),\\; W=\\Bigl(\\tfrac k2,\\tfrac k2\\Bigr)$$
       <p>$S_1$은 기업 1이 선도자 수량 $\\tfrac{a-c}{2b}$를 정하고 기업 2가 반응함수 위에서 추종하는 점, $S_2$는 그 반대다. 둘 다 선도자 수량을 고르면 $W$에서 $P=c$가 되어 이윤은 0이다.</p>`,
     params:[...COMMON,["c","한계비용 $c$",0,50,1,10]] },
-  { id:"timing", fn:"timing_game", name:"선도·추종 게임", title:"그림 6-2: 선도자와 추종자가 불명확한 스타켈베르크 복점모형",
-    theory:`<p>누가 선도자가 될지 정해져 있지 않을 때 각 기업이 \"선도\"와 \"추종\" 중 하나를 고른다. 보수(단위 $(a-c)^2/b$):</p>
-      $$\\begin{array}{c|cc} & \\text{2: 선도} & \\text{2: 추종}\\\\\\hline \\text{1: 선도} & 0,\\,0 & \\tfrac18,\\,\\tfrac1{16}\\\\ \\text{1: 추종} & \\tfrac1{16},\\,\\tfrac18 & \\tfrac19,\\,\\tfrac19\\end{array}$$
-      <p>순수전략 내시균형은 (선도, 추종)과 (추종, 선도) 두 개이고, 대칭 혼합전략 균형도 있다. 오른쪽 그림은 복제자 동학으로 시작점에 따라 어느 균형에 수렴하는지 시뮬레이션한 것이다.</p>`,
-    params:[...COMMON,["c","한계비용 $c$",0,50,1,10],["n_traj","시뮬레이션 횟수",1,40,1,16],["seed","난수 시드",1,50,1,3]] },
+  { id:"timing", name:"선도·추종 게임", title:"그림 6-2: 누가 선도자가 될까요?",
+    theory:`<table class="tx timing-table"><caption>보수행렬: (기업 1 이윤, 기업 2 이윤)</caption>
+      <thead><tr><th scope="col">기업 1의 선택</th><th scope="col">기업 2: 선도</th><th scope="col">기업 2: 추종</th></tr></thead>
+      <tbody><tr><th scope="row">선도</th><td>$(0,0)$</td><td class="equilibrium">$(\\tfrac18,\\tfrac1{16})$ <span class="equilibrium-label">균형</span></td></tr>
+      <tr><th scope="row">추종</th><td class="equilibrium">$(\\tfrac1{16},\\tfrac18)$ <span class="equilibrium-label">균형</span></td><td>$(\\tfrac19,\\tfrac19)$</td></tr></tbody></table>
+      <p>각 숫자에 $(a-c)^2/b$를 곱하면 실제 이윤이 돼요. 상대가 선도하면 추종하는 편이, 상대가 추종하면 선도하는 편이 유리해요. 그래서 한 기업이 선도하고 다른 기업이 추종하는 두 칸이 순수전략 내시균형이에요.</p>`,
+    params:[] },
   { id:"differentiated", fn:"differentiated", name:"제품 차별화", title:"제품 차별화: 가격 경쟁 vs 수량 경쟁",
-    theory:`<p>한계효용 $\\partial U/\\partial q_i=\\alpha-\\beta q_i-\\gamma q_j$ ($\\beta>\\gamma>0$)에서 역수요와 수요가 나온다.</p>
+    theory:`<p>한계효용 $\\partial U/\\partial q_i=\\alpha-\\beta q_i-\\gamma q_j$ ($\\beta>\\gamma\\ge 0$)에서 역수요와 수요가 나온다.</p>
       $$P_i=\\alpha-\\beta q_i-\\gamma q_j,\\qquad D_i=a-b\\,p_i+d\\,p_j$$
       $$a=\\frac{\\alpha}{\\beta+\\gamma},\\quad b=\\frac{\\beta}{\\beta^2-\\gamma^2},\\quad d=\\frac{\\gamma}{\\beta^2-\\gamma^2}$$
       <p><b>베르트랑</b> (전략적 보완재)</p>
@@ -55,7 +57,7 @@ const MODELS = [
       <p><b>순차 가격</b>: 마크업 $m_i=p_i-c$, $A=a-(b-d)c$일 때 후발자는</p>
       $$m_2(m_1)=\\frac{A+d\\,m_1}{2b},\\qquad D_2=b\\,m_2$$
       <p>별 표시는 기업 1이 먼저 가격을 정하는 결과(후발자 이점).</p>`,
-    params:[["alpha","최대 지불의사 $\\alpha$",50,150,1,100],["beta","자기효과 $\\beta$",.75,2,.05,1],["gamma","교차효과 $\\gamma$",0,2.9,.05,.6],["c","한계비용 $c$",0,50,1,10]] },
+    params:[["alpha","최대 지불의사 $\\alpha$",50,150,1,100],["beta","자기효과 $\\beta$",.75,2,.05,1],["ratio","대체성 $\\gamma/\\beta$",0,.98,.01,.6],["c","한계비용 $c$",0,50,1,10]] },
   { id:"entry", fn:"entry", name:"진입", title:"자유진입과 시장구조",
     theory:`<p>$n$개 대칭 기업의 쿠르노 균형:</p>
       $$q(n)=\\frac{a-c}{b(n+1)},\\quad P(n)=\\frac{a+nc}{n+1},\\quad \\pi(n)=\\frac{1}{b}\\left(\\frac{a-c}{n+1}\\right)^2$$
@@ -167,70 +169,179 @@ const DELIMS = [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:
 function typeset(...els) {
   if (window.renderMathInElement) els.forEach(e => renderMathInElement(e, {delimiters: DELIMS, throwOnError:false}));
 }
-let py, cur, vals = {}, timer, src = "";
+let cur, vals = {}, timer, src = "", runtime, revision = 0;
+
+function loadRuntime() {
+  return runtime ??= (async () => {
+    const base = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+    if (!window.loadPyodide) await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = base + "pyodide.js";
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error("Pyodide unavailable")); };
+      document.head.appendChild(script);
+    });
+    const [py, response] = await Promise.all([loadPyodide({indexURL:base}), fetch("py/models.py")]);
+    if (!response.ok) throw new Error("Model file unavailable");
+    src = await response.text();
+    await py.loadPackage(["numpy", "matplotlib"]);
+    py.FS.writeFile("models.py", src);
+    return py;
+  })().catch(error => { runtime = undefined; throw error; });
+}
+
+function renderGuide(m) {
+  const item = STUDY[m.id];
+  $("guide").innerHTML = item
+    ? `<div class="study-question"><h3>${item[0]}</h3><p>${item[1]}</p></div><div class="study-jumps">${m.fn ? '<a href="#lab">그래프 실습</a>' : ''}${STEPS[m.id]?.length ? '<a href="#derive">단계별 풀이</a>' : ''}</div>`
+    : `<section class="reading-path"><h3>처음이라면 이 순서로 공부해 보세요</h3><p>개념을 읽고 → 변화 방향을 예측하고 → 슬라이더를 바꿔 표와 그래프를 확인해요. 마지막으로 수식의 각 단계가 왜 성립하는지 설명해 보세요.</p><ol>${STUDY_PATH.map(([title, text, ids]) => `<li><h4>${title}</h4><p>${text}</p><div class="path-links">${ids.map(id => lessonLink(id)).join("")}</div></li>`).join("")}</ol></section>`;
+  $("guide").querySelectorAll(".study-jumps a").forEach(a => a.addEventListener("click", event => {
+    event.preventDefault();
+    const jumpToControls = a.hash === "#lab" && m.id !== "exercises" && matchMedia("(max-width: 520px)").matches;
+    const target = $(jumpToControls ? "lab-content" : a.hash.slice(1));
+    target.focus({preventScroll:true});
+    target.scrollIntoView();
+  }));
+  $("prediction").innerHTML = item?.[2] ? `<div class="prediction"><h3>슬라이더를 움직이기 전에</h3><p>${item[2]}</p><details><summary>관찰 포인트 보기</summary><p>${item[3]}</p></details></div>` : "";
+}
 
 function selectModel(m) {
+  clearTimeout(timer);
+  revision++;
+  document.body.classList.remove("busy");
   cur = m;
-  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.id === m.id));
+  document.querySelectorAll("#tabs a").forEach(a => {
+    if (a.hash === `#${m.id}`) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  });
   $("title").textContent = m.title;
+  renderGuide(m);
   $("theory").innerHTML = m.theory;
+  if (m.id === "exercises") $("theory").querySelectorAll("ol > li").forEach((li, i) => {
+    li.insertAdjacentHTML("beforeend", `<details class="hint"><summary>${i + 1}번 힌트 보기</summary><p>${EXERCISE_HINTS[i]}</p></details>`);
+  });
+  $("theory").querySelectorAll("table").forEach(table => {
+    const wrap = document.createElement("div");
+    wrap.className = "table-scroll";
+    wrap.tabIndex = 0;
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", "이론 비교표");
+    table.before(wrap);
+    wrap.append(table);
+  });
   const f = $("controls"); f.innerHTML = "";
   vals = {};
   m.params.forEach(([k, label, min, max, step, def]) => {
     vals[k] = def;
     const d = document.createElement("div"); d.className = "ctl";
     d.innerHTML = `<label for="p_${k}"><span>${label}</span><output id="o_${k}">${def}</output></label>
-      <input id="p_${k}" type="range" min="${min}" max="${max}" step="${step}" value="${def}">`;
+      <input id="p_${k}" name="${k}" type="range" min="${min}" max="${max}" step="${step}" value="${def}" autocomplete="off">`;
     d.querySelector("input").addEventListener("input", e => {
       vals[k] = parseFloat(e.target.value); $("o_" + k).textContent = vals[k];
       clearTimeout(timer); timer = setTimeout(run, 120);
     });
     f.appendChild(d);
   });
-  typeset($("theory"), $("controls"));
-  const cut = fn => { const a = src.search(new RegExp(`^def ${fn}\\(`, "m")); const e = src.slice(a + 1).search(/^(def |# -{5,})/m); return src.slice(a, e < 0 ? undefined : a + 1 + e).trim(); };
-  if (m.fn) $("code").textContent = cut(m.fn) + (m.extra ? "\n\n\n" + cut(m.extra) : "");
+  typeset($("guide"), $("theory"), $("prediction"), $("controls"));
   shown = 0; renderSteps();
   $("derive").hidden = !(STEPS[m.id] || []).length;
-  $("codebox").hidden = !m.fn;
-  $("reset").hidden = !m.params.length;
-  document.querySelector(".result").hidden = !m.fn;
+  $("codebox").hidden = true;
+  $("codebox").open = false;
+  $("lab").hidden = !m.fn;
+  $("figure-choice").hidden = !m.extra;
+  showFigure(false);
+  $("lab-output").hidden = true;
+  $("lab-output").querySelectorAll(".figure-scroll").forEach(figure => { figure.scrollLeft = 0; });
+  $("loading").hidden = true;
+  $("retry-lab").hidden = true;
+  $("lab-content").hidden = m.id === "exercises";
+  $("show-lab").hidden = m.id !== "exercises";
   document.querySelector(".grid").classList.toggle("wide", !m.fn);
-  if (m.fn) run();
+  const i = ALL.indexOf(m);
+  $("lesson-links").innerHTML = [ALL[i - 1], ALL[i + 1]].map((lesson, j) => lesson ? lessonLink(lesson.id, j ? "다음: " : "이전: ") : "<span></span>").join("");
+  if (m.fn && m.id !== "exercises") run();
+}
+
+function showFigure(extra) {
+  $("main-figure").setAttribute("aria-pressed", String(!extra));
+  $("extra-figure").setAttribute("aria-pressed", String(extra));
+  $("plotwrap").hidden = extra;
+  $("plot2wrap").hidden = !extra;
 }
 
 async function run() {
+  const rev = ++revision, m = cur, args = {...vals};
   document.body.classList.add("busy");
-  py.globals.set("_args", py.toPy(vals));
-  const out = JSON.parse(await py.runPythonAsync(`import models\nmodels.${cur.fn}(**_args)`));
-  if (cur.extra) out.img2 = JSON.parse(await py.runPythonAsync(`models.${cur.extra}(**_args)`)).img;
-  $("plot").src = "data:image/png;base64," + out.img;
-  $("note").textContent = out.note;
-  $("plot2wrap").hidden = !out.img2; if (out.img2) $("plot2").src = "data:image/png;base64," + out.img2;
-  $("rows").innerHTML = out.rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
-  typeset($("note"), $("rows"));
-  document.body.classList.remove("busy");
+  $("retry-lab").hidden = true;
+  if ($("lab-output").hidden) {
+    $("loading").textContent = "시뮬레이션을 준비하고 있어요… 이론과 풀이는 먼저 읽을 수 있어요.";
+    $("loading").hidden = false;
+  }
+  try {
+    const py = await loadRuntime();
+    if (rev !== revision) return;
+    const pyArgs = py.toPy(args);
+    let out;
+    try {
+      py.globals.set("_args", pyArgs);
+      out = JSON.parse(py.runPython(`import models\nmodels.${m.fn}(**_args)`));
+      if (m.extra) out.img2 = JSON.parse(py.runPython(`models.${m.extra}(**_args)`)).img;
+    } finally { py.globals.delete("_args"); pyArgs.destroy(); }
+    $("plot").alt = `${m.name} 시뮬레이션 그래프. 변수별 결과는 아래 표에서 확인할 수 있어요.`;
+    $("plot").src = "data:image/png;base64," + out.img;
+    $("note").textContent = out.note;
+    if (out.img2) $("plot2").src = "data:image/png;base64," + out.img2;
+    $("rows").innerHTML = out.rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("");
+    typeset($("note"), $("rows"));
+    $("lab-output").hidden = false;
+    $("loading").hidden = true;
+    const cut = fn => { const a = src.search(new RegExp(`^def ${fn}\\(`, "m")); const e = src.slice(a + 1).search(/^(def |# -{5,})/m); return src.slice(a, e < 0 ? undefined : a + 1 + e).trim(); };
+    $("code").textContent = cut(m.fn) + (m.extra ? "\n\n\n" + cut(m.extra) : "");
+    $("codebox").hidden = false;
+  } catch (error) {
+    if (rev !== revision) return;
+    $("lab-output").hidden = true;
+    $("loading").textContent = "그래프를 불러오지 못했어요. 연결을 확인한 뒤 다시 불러와 주세요.";
+    $("loading").hidden = false;
+    $("retry-lab").hidden = false;
+    console.error(error);
+  } finally {
+    if (rev === revision) document.body.classList.remove("busy");
+  }
 }
 
 Object.entries(NEW_STEPS).forEach(([k, v]) => STEPS[k] = v.map(([t, h]) => [t.replace(/^Step \d+\.\s*/, ""), h]));
 const ALL = ORDER.map(id => MODELS.find(m => m.id === id) || NEW_MODELS.find(m => m.id === id));
 ALL.forEach(m => { if (NOTES[m.id]) m.theory += NOTES[m.id]; });
-async function main() {
-  ALL.forEach(m => {
-    const b = document.createElement("button");
-    b.textContent = m.name; b.dataset.id = m.id; b.setAttribute("role", "tab");
-    b.onclick = () => py && selectModel(m);
-    $("tabs").appendChild(b);
-  });
-  py = await loadPyodide();
-  await py.loadPackage(["numpy", "matplotlib"]);
-  src = await (await fetch("py/models.py")).text();
-  py.FS.writeFile("models.py", src);
-  $("loading").hidden = true; $("panel").hidden = false;
-  selectModel(ALL[0]);
+function lessonLink(id, prefix = "") {
+  return `<a href="#${id}">${prefix}${ALL.find(m => m.id === id).name}</a>`;
 }
-main().catch(e => { $("loading").textContent = "불러오지 못했어요. 새로고침해 주세요. (" + e.message + ")"; });
-$("reset").onclick = () => cur && selectModel(cur);
-$("next").onclick = () => { shown++; renderSteps(); $("steps").lastElementChild?.scrollIntoView({block:"nearest", behavior:"smooth"}); };
+function readLesson(focus = false) {
+  const m = ALL.find(item => `#${item.id}` === location.hash) || (!location.hash || !cur ? ALL[0] : null);
+  if (!m || m === cur) return;
+  selectModel(m);
+  if (focus) { $("title").focus({preventScroll:true}); $("title").scrollIntoView({block:"start"}); }
+}
+$("tabs").innerHTML = ALL.map(m => lessonLink(m.id)).join("");
+$("panel").hidden = false;
+readLesson();
+window.addEventListener("hashchange", () => readLesson(true));
+$("retry-lab").onclick = run;
+$("main-figure").onclick = () => showFigure(false);
+$("extra-figure").onclick = () => showFigure(true);
+$("show-lab").onclick = () => {
+  $("lab-content").hidden = false;
+  $("show-lab").hidden = true;
+  $("controls").querySelector("input")?.focus();
+  run();
+};
+$("reset").onclick = () => {
+  clearTimeout(timer);
+  cur.params.forEach(([k, , , , , def]) => {
+    vals[k] = def; $("p_" + k).value = def; $("o_" + k).textContent = def;
+  });
+  run();
+};
+$("next").onclick = () => { shown++; renderSteps(); $("steps").lastElementChild?.scrollIntoView({block:"nearest"}); };
 $("all").onclick = () => { shown = (STEPS[cur.id] || []).length; renderSteps(); };
 $("fold").onclick = () => { shown = 0; renderSteps(); };
